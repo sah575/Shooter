@@ -1,0 +1,53 @@
+[gd_scene load_steps=7 format=3 uid="uid://gbv77chnctdx"]
+
+[ext_resource type="Script" uid="uid://crq210ymxps0r" path="res://scripts/weapon/turret.gd" id="1_ds8qo"]
+[ext_resource type="Texture2D" uid="uid://cuoqhryuloknj" path="res://assets/traps/turrent.png" id="1_rigkw"]
+[ext_resource type="AudioStream" uid="uid://doo3ndrbasu5t" path="res://sounds/autogun.mp3" id="2_sfx"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ds8qo"]
+size = Vector2(10, 5.5)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_kx70b"]
+radius = 71.1126
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_ds8qo"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:rotation")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+
+[node name="turret" type="Node2D"]
+script = ExtResource("1_ds8qo")
+fire_angle_tolerance_deg = 10.0
+ammo = 100
+magazine_capacity = 10
+reload_time = 1.5
+recoil_angle = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, 0.5)
+texture = ExtResource("1_rigkw")
+
+[node name="Area2D" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = SubResource("RectangleShape2D_ds8qo")
+
+[node name="Muzzle" type="Marker2D" parent="."]
+position = Vector2(7, 0)
+
+[node name="DetectionArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea"]
+shape = SubResource("CircleShape2D_kx70b")
+
+[node name="SFX_Fire" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("2_sfx")
+volume_db = -8.933
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("SceneReplicationConfig_ds8qo")

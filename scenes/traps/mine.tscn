@@ -1,0 +1,18 @@
+[gd_scene load_steps=4 format=3 uid="uid://hlmv0coqtdn4"]
+
+[ext_resource type="Script" uid="uid://s2b8hmj8pf2t" path="res://scripts/weapon/mine.gd" id="1_eb2js"]
+[ext_resource type="Texture2D" uid="uid://dkhxqc2ossh5d" path="res://assets/traps/mine.png" id="1_mvb3e"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_eb2js"]
+size = Vector2(6, 2)
+
+[node name="Mine" type="Node2D"]
+script = ExtResource("1_eb2js")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_mvb3e")
+
+[node name="Area2D" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = SubResource("RectangleShape2D_eb2js")

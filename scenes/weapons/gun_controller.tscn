@@ -1,0 +1,36 @@
+[gd_scene load_steps=8 format=3 uid="uid://bjb02p71psklp"]
+
+[ext_resource type="Shape2D" uid="uid://cup0qdy64u6fu" path="res://shapes/player/player_default.tres" id="1_wf4gq"]
+[ext_resource type="Script" uid="uid://bx7eccdwsq14w" path="res://scripts/weapon/gun_controller.gd" id="1_wk8mq"]
+[ext_resource type="Script" uid="uid://bm6tbxloab1af" path="res://scripts/weapon/weapon.gd" id="3_gsgn6"]
+[ext_resource type="PackedScene" uid="uid://ck5qus77ejqwi" path="res://scenes/weapons/shotgun.tscn" id="4_kgwpr"]
+[ext_resource type="PackedScene" uid="uid://c7biu30eagusv" path="res://scenes/weapons/pistol.tscn" id="5_fwqdi"]
+[ext_resource type="PackedScene" uid="uid://dorjkw43tc0ww" path="res://scenes/weapons/autogun.tscn" id="6_a7ujl"]
+[ext_resource type="PackedScene" uid="uid://fn5yk8cryy56" path="res://scenes/weapons/sniper.tscn" id="7_xjn0o"]
+
+[node name="GunController" type="Node2D"]
+script = ExtResource("1_wk8mq")
+
+[node name="Area2D" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = ExtResource("1_wf4gq")
+
+[node name="WeaponPool" type="Node2D" parent="."]
+script = ExtResource("3_gsgn6")
+metadata/_custom_type_script = "uid://bm6tbxloab1af"
+
+[node name="shotgun" parent="WeaponPool" instance=ExtResource("4_kgwpr")]
+
+[node name="pistol" parent="WeaponPool" instance=ExtResource("5_fwqdi")]
+
+[node name="autogun" parent="WeaponPool" instance=ExtResource("6_a7ujl")]
+is_automated_weapon = false
+
+[node name="sniper" parent="WeaponPool" instance=ExtResource("7_xjn0o")]
+collision_mask = 1
+
+[connection signal="body_entered" from="Area2D" to="." method="_on_area_2d_body_entered"]
+[connection signal="body_exited" from="Area2D" to="." method="_on_area_2d_body_exited"]

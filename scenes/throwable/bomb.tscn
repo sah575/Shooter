@@ -1,0 +1,47 @@
+[gd_scene load_steps=6 format=3 uid="uid://cihd7yom4hevo"]
+
+[ext_resource type="Texture2D" uid="uid://d3ovgwfdr0m2w" path="res://assets/throwable/grenade.png" id="1_4kkau"]
+[ext_resource type="Script" uid="uid://dqc7ujin6n4ar" path="res://scripts/throwable/throwable.gd" id="1_k3vhg"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_k3vhg"]
+friction = 0.5
+bounce = 0.25
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vpdcx"]
+size = Vector2(4, 4)
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_k3vhg"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:rotation")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath(".:visible")
+properties/2/spawn = true
+properties/2/replication_mode = 2
+
+[node name="bomb" type="RigidBody2D"]
+collision_layer = 8
+collision_mask = 17
+physics_material_override = SubResource("PhysicsMaterial_k3vhg")
+continuous_cd = 1
+max_contacts_reported = 8
+script = ExtResource("1_k3vhg")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_vpdcx")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_4kkau")
+
+[node name="ExplosionArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 3
+
+[node name="ExplosionShape" type="CollisionShape2D" parent="ExplosionArea"]
+scale = Vector2(9.75, 9.75)
+shape = SubResource("RectangleShape2D_vpdcx")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("SceneReplicationConfig_k3vhg")

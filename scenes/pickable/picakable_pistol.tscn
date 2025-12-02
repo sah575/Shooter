@@ -1,0 +1,38 @@
+[gd_scene load_steps=5 format=3 uid="uid://de7sdtjmwdym8"]
+
+[ext_resource type="Script" uid="uid://ck4esh11xtsuo" path="res://scripts/pickable/picakable_gun.gd" id="1_umncb"]
+[ext_resource type="Texture2D" uid="uid://b1g6m86g37bei" path="res://assets/guns/pistol.png" id="2_umncb"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5m3nw"]
+size = Vector2(4, 3.5)
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_5m3nw"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:rotation")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+
+[node name="PicakablePistol" type="RigidBody2D"]
+collision_layer = 8
+mass = 1.3
+sleeping = true
+lock_rotation = true
+freeze = true
+freeze_mode = 1
+continuous_cd = 2
+script = ExtResource("1_umncb")
+gun_type = 1
+mag = 7
+ammo = 49
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_umncb")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 0.75)
+shape = SubResource("RectangleShape2D_5m3nw")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("SceneReplicationConfig_5m3nw")

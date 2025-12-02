@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3 uid="uid://igjsscoaydn4"]
+
+[ext_resource type="Script" uid="uid://cka8f7bbfi7fn" path="res://scripts/weapon/shell.gd" id="1_o1hsd"]
+[ext_resource type="Texture2D" uid="uid://dcic7icq7dd17" path="res://assets/guns/shell.png" id="2_dp7ss"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_o1hsd"]
+size = Vector2(5, 3)
+
+[node name="Node2D" type="RigidBody2D"]
+light_mask = 4
+z_index = 3
+collision_layer = 4
+script = ExtResource("1_o1hsd")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0.5, 0.5)
+shape = SubResource("RectangleShape2D_o1hsd")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_dp7ss")

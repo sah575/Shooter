@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3 uid="uid://ytghvt8gy65w"]
+
+[ext_resource type="Texture2D" uid="uid://6jhkuiyqqcfh" path="res://assets/guns/bullet.png" id="1_2o7oi"]
+[ext_resource type="Script" uid="uid://botuw6almuq3y" path="res://scripts/weapon/bullet.gd" id="1_q5otv"]
+
+[node name="Bullet" type="Node2D"]
+script = ExtResource("1_q5otv")
+speed = 10.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+z_index = -1
+texture = ExtResource("1_2o7oi")

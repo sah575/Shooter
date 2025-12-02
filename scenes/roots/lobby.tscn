@@ -1,0 +1,43 @@
+[gd_scene load_steps=3 format=3 uid="uid://bat2328dcdodc"]
+
+[ext_resource type="Script" uid="uid://c46sy3tuwb4ev" path="res://scripts/menu/lobby.gd" id="1_xmw3y"]
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_xmw3y"]
+properties/0/path = NodePath("RichTextLabel:text")
+properties/0/spawn = true
+properties/0/replication_mode = 2
+
+[node name="lobby" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_xmw3y")
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 0
+offset_right = 395.0
+offset_bottom = 266.0
+
+[node name="RichTextLabel" type="RichTextLabel" parent="Panel"]
+layout_mode = 0
+offset_right = 395.0
+offset_bottom = 271.0
+text = "players:"
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+root_path = NodePath("../Panel")
+replication_config = SubResource("SceneReplicationConfig_xmw3y")
+
+[node name="Button" type="Button" parent="."]
+layout_mode = 0
+offset_left = -1.0
+offset_top = 265.0
+offset_right = 133.0
+offset_bottom = 315.0
+toggle_mode = true
+text = "Ready"
+
+[connection signal="pressed" from="Button" to="." method="_on_button_pressed"]

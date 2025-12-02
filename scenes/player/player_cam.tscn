@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3 uid="uid://ckdx2hlj4clnx"]
+
+[ext_resource type="Script" uid="uid://i33tmd3vi6cu" path="res://scripts/Player/player_cam.gd" id="1_r33v5"]
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_r33v5"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+
+[node name="player_cam" type="Camera2D"]
+zoom = Vector2(6, 6)
+script = ExtResource("1_r33v5")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("SceneReplicationConfig_r33v5")

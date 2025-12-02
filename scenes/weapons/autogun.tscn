@@ -1,0 +1,58 @@
+[gd_scene load_steps=6 format=3 uid="uid://dorjkw43tc0ww"]
+
+[ext_resource type="Script" uid="uid://c2cosnq5j0kcn" path="res://scripts/weapon/shotgun.gd" id="1_jkaah"]
+[ext_resource type="Texture2D" uid="uid://dvt7lyp67llgo" path="res://assets/guns/autogun.png" id="2_jkaah"]
+[ext_resource type="AudioStream" uid="uid://dpk7leltcy8j8" path="res://sounds/autoogun_fire.mp3" id="3_jkaah"]
+[ext_resource type="AudioStream" uid="uid://cgrcgymuoqe25" path="res://sounds/autogun_reload.mp3" id="4_igne3"]
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_0frcf"]
+properties/0/path = NodePath(".:rotation")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath("Sprite2D:flip_v")
+properties/1/spawn = true
+properties/1/replication_mode = 2
+properties/2/path = NodePath(".:visible")
+properties/2/spawn = true
+properties/2/replication_mode = 2
+properties/3/path = NodePath(".:process_mode")
+properties/3/spawn = true
+properties/3/replication_mode = 2
+
+[node name="autogun" type="Node2D"]
+light_mask = 4
+z_index = 1
+rotation = 0.0015099
+script = ExtResource("1_jkaah")
+how_many_bullet = 4
+ammo = 150
+magazine_capacity = 30
+reload_time = 1.5
+is_automated_weapon = true
+spread_max_deg = 4.0
+bullet_speed = 400.0
+bullet_damage = 1
+recoil_angle = 2
+gun_type = 3
+auto_input_cooldown = 0.5
+
+[node name="Muzzle" type="Marker2D" parent="."]
+position = Vector2(11, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(3, 0)
+texture = ExtResource("2_jkaah")
+
+[node name="ShellEject" type="Marker2D" parent="."]
+position = Vector2(2, -0.0030198)
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("SceneReplicationConfig_0frcf")
+
+[node name="SFX_Fire" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3_jkaah")
+volume_db = -2.0
+
+[node name="SFX_Reload" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("4_igne3")
+volume_db = -2.0

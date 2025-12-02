@@ -1,0 +1,3 @@
+extends Node
+
+enum GunType {NOWEAPON,PISTOL, SHOTGUN, AUTO,SNIPER}

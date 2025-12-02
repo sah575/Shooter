@@ -1,0 +1,133 @@
+[gd_scene load_steps=18 format=3 uid="uid://dodbu4mg8gidk"]
+
+[ext_resource type="Script" uid="uid://chixrkqh8injt" path="res://scripts/Player/player.gd" id="1_g2els"]
+[ext_resource type="Shape2D" uid="uid://cup0qdy64u6fu" path="res://shapes/player/player_default.tres" id="2_uf5tr"]
+[ext_resource type="SpriteFrames" uid="uid://s1wft2qiknxh" path="res://sprite_frames/player/player_sp.tres" id="3_gx1jg"]
+[ext_resource type="Script" uid="uid://bjgthxerrvjx1" path="res://scripts/States/state_machine.gd" id="3_tuyoq"]
+[ext_resource type="Script" uid="uid://b3ijsxdphcycw" path="res://scripts/Player/player_idle.gd" id="4_fjrip"]
+[ext_resource type="Script" uid="uid://xvvu8ayk1t7l" path="res://scripts/Player/player_move.gd" id="5_smehm"]
+[ext_resource type="Script" uid="uid://b7x0nufq62f4" path="res://scripts/Player/player_onair.gd" id="6_ur7pv"]
+[ext_resource type="Script" uid="uid://b02ew62bju8dm" path="res://scripts/Player/player_crouch.gd" id="10_y4r1p"]
+[ext_resource type="Script" uid="uid://bx2nhdhyui3wf" path="res://scripts/Player/player_slide.gd" id="12_3v2ag"]
+[ext_resource type="Script" uid="uid://4d7x0dky2hc0" path="res://scripts/Player/player_dive.gd" id="14_f1ej7"]
+[ext_resource type="PackedScene" uid="uid://bjb02p71psklp" path="res://scenes/weapons/gun_controller.tscn" id="14_ugbui"]
+[ext_resource type="Script" uid="uid://bhn1i4yi43mx1" path="res://scripts/Player/player_dead.gd" id="15_a8ls1"]
+[ext_resource type="Script" uid="uid://b5piynte64gt7" path="res://scripts/Player/player_liedown.gd" id="16_fulsm"]
+[ext_resource type="Script" uid="uid://cib8r1y2wcy60" path="res://scripts/Player/player_onhold.gd" id="17_4r5pv"]
+[ext_resource type="PackedScene" uid="uid://cx6gmv3nau8br" path="res://scenes/player/player_panel.tscn" id="20_panel_scene"]
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_g2els"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath("AnimatedSprite2D:flip_h")
+properties/1/spawn = true
+properties/1/replication_mode = 2
+properties/2/path = NodePath("AnimatedSprite2D:animation")
+properties/2/spawn = true
+properties/2/replication_mode = 2
+properties/3/path = NodePath("GunController:position")
+properties/3/spawn = true
+properties/3/replication_mode = 2
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fulsm"]
+size = Vector2(8, 6)
+
+[node name="player" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 17
+script = ExtResource("1_g2els")
+jump_velocity = -230.0
+player_dive_force = Vector2(120, -175)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -7.5)
+shape = ExtResource("2_uf5tr")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -9)
+sprite_frames = ExtResource("3_gx1jg")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("3_tuyoq")
+initial_state = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="StateMachine" node_paths=PackedStringArray("player")]
+script = ExtResource("4_fjrip")
+player = NodePath("../..")
+metadata/_custom_type_script = "uid://b3ijsxdphcycw"
+
+[node name="Move" type="Node" parent="StateMachine" node_paths=PackedStringArray("player")]
+script = ExtResource("5_smehm")
+player = NodePath("../..")
+metadata/_custom_type_script = "uid://xvvu8ayk1t7l"
+
+[node name="Onair" type="Node" parent="StateMachine" node_paths=PackedStringArray("player")]
+script = ExtResource("6_ur7pv")
+player = NodePath("../..")
+metadata/_custom_type_script = "uid://b7x0nufq62f4"
+
+[node name="Crouch" type="Node" parent="StateMachine" node_paths=PackedStringArray("player")]
+script = ExtResource("10_y4r1p")
+player = NodePath("../..")
+metadata/_custom_type_script = "uid://b02ew62bju8dm"
+
+[node name="Slide" type="Node" parent="StateMachine" node_paths=PackedStringArray("player")]
+script = ExtResource("12_3v2ag")
+player = NodePath("../..")
+metadata/_custom_type_script = "uid://bx2nhdhyui3wf"
+
+[node name="Dive" type="Node" parent="StateMachine" node_paths=PackedStringArray("player")]
+script = ExtResource("14_f1ej7")
+player = NodePath("../..")
+metadata/_custom_type_script = "uid://4d7x0dky2hc0"
+
+[node name="Dead" type="Node" parent="StateMachine" node_paths=PackedStringArray("player")]
+script = ExtResource("15_a8ls1")
+player = NodePath("../..")
+metadata/_custom_type_script = "uid://bhn1i4yi43mx1"
+
+[node name="LieDown" type="Node" parent="StateMachine" node_paths=PackedStringArray("player")]
+script = ExtResource("16_fulsm")
+player = NodePath("../..")
+metadata/_custom_type_script = "uid://b5piynte64gt7"
+
+[node name="OnHold" type="Node" parent="StateMachine" node_paths=PackedStringArray("player")]
+script = ExtResource("17_4r5pv")
+player = NodePath("../..")
+metadata/_custom_type_script = "uid://cib8r1y2wcy60"
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("SceneReplicationConfig_g2els")
+
+[node name="DiveHoldArea" type="Area2D" parent="."]
+position = Vector2(0, -6)
+collision_mask = 255
+
+[node name="holdcollison" type="CollisionShape2D" parent="DiveHoldArea"]
+position = Vector2(4, 2)
+shape = SubResource("RectangleShape2D_fulsm")
+disabled = true
+
+[node name="HoldPos" type="Marker2D" parent="."]
+position = Vector2(9, 6)
+
+[node name="GunController" parent="." instance=ExtResource("14_ugbui")]
+position = Vector2(0, -7.5)
+
+[node name="GunPoses" type="Node2D" parent="."]
+
+[node name="HighGunPos" type="Marker2D" parent="GunPoses"]
+position = Vector2(0, -10)
+
+[node name="MidGunPos" type="Marker2D" parent="GunPoses"]
+position = Vector2(0, -8)
+
+[node name="LowGunPos" type="Marker2D" parent="GunPoses"]
+position = Vector2(0, -4)
+
+[node name="playerPanel" parent="." instance=ExtResource("20_panel_scene")]
+
+[connection signal="body_entered" from="DiveHoldArea" to="StateMachine/Dive" method="_on_dive_hold_area_body_entered"]
