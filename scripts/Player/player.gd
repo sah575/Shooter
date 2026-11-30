@@ -4,6 +4,7 @@ class_name Player
 signal player_shooted
 signal player_throwed
 signal player_throwed_bomb
+signal player_reloaded
 signal player_got_shot
 @warning_ignore("unused_signal")
 signal player_died
@@ -27,6 +28,11 @@ signal player_slide_ended
 var controller_peer_id
 var _seq := 0
 var input_queue: Array[Dictionary] = []
+
+## Actions that happen once per key press. If several input packets arrive in
+## the same physics frame, a press in any of them must not be lost.
+const EDGE_ACTIONS := ["jump", "down", "dive", "interact", "shoot", "throw", "throw_bomb", "reload"]
+const MAX_QUEUED_INPUTS := 16
 
 
 @onready var hold_pos := $HoldPos
@@ -52,8 +58,8 @@ const PLAYER_DEFAULT = preload("res://shapes/player/player_default.tres")
 
 var local_inp
 
-var health = 10
-var max_health := 10
+var max_health := 100
+var health := max_health
 
 var holder: Player
 
@@ -109,8 +115,10 @@ func _physics_process(_delta: float) -> void:
 			"interact": Input.is_action_just_pressed("interact"),
 			"shoot": Input.is_action_just_pressed("shoot"),
 			"throw": Input.is_action_just_pressed("throw"),
-			"throw_bomb":Input.is_action_just_pressed("throw_bomb")
+			"throw_bomb": Input.is_action_just_pressed("throw_bomb"),
+			"reload": Input.is_action_just_pressed("reload"),
 		}
+		_seq += 1
 		apply_local_input(inp)
 		rpc_id(1,"recv_input", inp)
 
@@ -118,16 +126,46 @@ func _physics_process(_delta: float) -> void:
 		if velocity.x < 0: facing_right = false
 		if velocity.x > 0: facing_right = true
 		
-		while input_queue.size() > 0:
-			var inp = input_queue.pop_front()
-			apply_server_input(inp)
+		if !is_instance_valid(holder):
+			holder = null # the holder left the game
+		if !input_queue.is_empty():
+			apply_server_input(_merge_inputs(input_queue))
+			input_queue.clear()
 		
 		move_and_slide()
 			
 @rpc("any_peer", "reliable", "call_local")
 func recv_input(inp: Dictionary) -> void:
 	if multiplayer.get_remote_sender_id() != controller_peer_id: return
-	input_queue.append(inp)
+	input_queue.append(_sanitize_input(inp))
+	if input_queue.size() > MAX_QUEUED_INPUTS:
+		input_queue.pop_front()
+
+
+## Never trust values from the network: clamp movement, normalize aim,
+## and accept only real booleans for buttons.
+static func _sanitize_input(inp: Dictionary) -> Dictionary:
+	var out := {}
+	var move = inp.get("move", 0.0)
+	out["move"] = clampf(move, -1.0, 1.0) if (move is float or move is int) else 0.0
+	var aim = inp.get("mouse", Vector2.ZERO)
+	out["mouse"] = aim.normalized() if (aim is Vector2 and aim.is_finite() and aim.length_squared() > 0.0001) else Vector2.ZERO
+	out["crouch"] = _as_bool(inp.get("crouch"))
+	for k in EDGE_ACTIONS:
+		out[k] = _as_bool(inp.get(k))
+	return out
+
+
+static func _as_bool(v: Variant) -> bool:
+	return typeof(v) == TYPE_BOOL and v
+
+
+## Latest held state (move, aim, crouch) plus every press since last frame.
+static func _merge_inputs(queue: Array[Dictionary]) -> Dictionary:
+	var merged: Dictionary = queue[-1].duplicate()
+	for k in EDGE_ACTIONS:
+		merged[k] = queue.any(func(i): return i[k])
+	return merged
 
 func apply_local_input(inp):
 	if multiplayer.is_server(): return
@@ -136,7 +174,8 @@ func apply_local_input(inp):
 
 func apply_server_input(imp):
 	move_direction = imp["move"]
-	mouse_vec = imp["mouse"]
+	if imp["mouse"] != Vector2.ZERO:
+		mouse_vec = imp["mouse"]
 	
 	if imp["shoot"]:
 		player_shooted.emit()
@@ -154,6 +193,9 @@ func apply_server_input(imp):
 		
 	if imp["throw_bomb"]:
 		player_throwed_bomb.emit()
+
+	if imp["reload"]:
+		player_reloaded.emit()
 	
 	if imp["interact"]:
 		pass
@@ -169,9 +211,8 @@ func apply_server_input(imp):
 
 func get_damage(damage: int):
 	if !multiplayer.is_server():return
+	if is_dead: return
 	rpc("net_set_health", max(0, health - damage))
-	if health <= 0:
-		player_died.emit()
 
 @rpc("authority", "call_local", "reliable")
 func net_set_health(h: int):

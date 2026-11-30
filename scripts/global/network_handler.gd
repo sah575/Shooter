@@ -15,7 +15,10 @@ func _ready() -> void:
 
 func start_server():
 	peer = ENetMultiplayerPeer.new()
-	peer.create_server(PORT)
+	var err := peer.create_server(PORT)
+	if err != OK:
+		push_error("Could not start server on port %d (error %d)" % [PORT, err])
+		return
 	multiplayer.multiplayer_peer = peer
 	server_started.emit()
 	
@@ -25,7 +28,7 @@ func start_client():
 	if multiplayer.multiplayer_peer:
 		multiplayer.multiplayer_peer = null
 	peer = ENetMultiplayerPeer.new()
-	var err = peer.create_client("localhost", PORT) 
+	var err = peer.create_client(IP_ADDRESS, PORT) 
 	if err != OK:
 		return
 	multiplayer.multiplayer_peer = peer
@@ -44,8 +47,13 @@ func _on_connected():
 func _on_connection_failed():
 	print("No host found or connection blocked.")
 	
+const MAIN_MENU := "res://scenes/roots/main_menu.tscn"
+
 func _on_disconnected_from_server():
-	print("Disconnected")
+	print("Disconnected from server")
+	multiplayer.multiplayer_peer = null
+	GameManager.reset()
+	get_tree().change_scene_to_file(MAIN_MENU)
 
 func upnp_setup():
 	var upnp = UPNP.new()

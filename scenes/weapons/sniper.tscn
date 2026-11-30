@@ -24,6 +24,7 @@ light_mask = 4
 z_index = 1
 rotation = 0.0015099
 script = ExtResource("1_aip7g")
+bullet_damage = 100
 magazine_capacity = 1
 reload_time = 5.0
 

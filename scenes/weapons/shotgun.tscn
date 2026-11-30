@@ -24,6 +24,7 @@ light_mask = 4
 z_index = 1
 rotation = 0.0015099
 script = ExtResource("1_5bldf")
+bullet_damage = 12
 fire_rate = 0.5
 ammo = 12
 magazine_capacity = 2

@@ -3,7 +3,6 @@ extends RangedWeapon
 class_name Sniper
 
 @export var max_distance: float = 2000.0
-@export var collision_mask: int = -1
 @export var hit_impulse: float = 120.0
 @export var tracer_width: float = 1.0
 @export var tracer_duration: float = 0.08
@@ -14,8 +13,6 @@ class_name Sniper
 func _ready() -> void:
 	super._ready()
 	gun_type = Enums.GunType.SNIPER
-	# Ensure raycast hits all layers unless configured otherwise in code
-	collision_mask = 3
 
 func _shoot_once() -> void:
 	if !multiplayer.is_server(): return
@@ -24,33 +21,17 @@ func _shoot_once() -> void:
 	var end := origin + dir * max_distance
 
 	var space := get_world_2d().direct_space_state
-	var params := PhysicsRayQueryParameters2D.create(origin, end)
-	params.collision_mask = collision_mask
-	params.collide_with_bodies = true
-	params.collide_with_areas = true
-	params.hit_from_inside = true
-	var exclude: Array = [self]
+	var exclude: Array[RID] = []
 	if is_instance_valid(gun_controller) and is_instance_valid(gun_controller.player):
-		exclude.append(gun_controller.player)
-	params.exclude = exclude
-	params.hit_from_inside = true
-
-	var hit := space.intersect_ray(params)
-	var hit_pos :Vector2= (hit["position"] if hit else end)
+		exclude.append(gun_controller.player.get_rid())
+	var passed := []
+	var hit := Ballistics.cast(space, origin, end, exclude, passed)
+	Ballistics.push_pickups(passed, dir, 300.0)
+	var hit_pos: Vector2 = hit["position"] if hit else end
 	# show tracer on all peers
 	rpc("rpc_show_tracer", origin, hit_pos)
 	if hit:
-		var collider = hit["collider"]
-		if collider is Player:
-			(collider as Player).get_damage(10)
-		if collider is Covered:
-			(collider as Covered).apply_bullet_impact(dir, hit_impulse)
-		if collider is Turret:
-			(collider as Turret).get_damage()
-		if collider is PickableGun:
-			(collider as PickableGun).apply_impulse(dir * 300)
-		elif collider is Area2D and collider.get_parent() is Turret:
-			(collider.get_parent() as Turret).get_damage()
+		Ballistics.apply_hit(hit["collider"], bullet_damage, dir, hit_impulse)
 
 @rpc("authority", "call_local")
 func rpc_show_tracer(start: Vector2, end: Vector2) -> void:

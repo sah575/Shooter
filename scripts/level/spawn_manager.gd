@@ -24,6 +24,7 @@ func _ready() -> void:
 	spawn_function = Callable(self, "spawn_router")
 	if !multiplayer.is_server(): return
 	match_manager = get_parent()
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	match_manager.round_begin.connect(spawn_all)
 	for i in player_spawn_poses.get_children():
 		spawn_poses.push_back(i.global_position)
@@ -66,7 +67,7 @@ func spawn_cam(id: int) -> PlayerCam:
 	return cam
 
 func spawn_gun(pos: Vector2) -> PickableGun:
-	var gun : PickableGun = Gun_Scence[randi()%4].instantiate()
+	var gun : PickableGun = Gun_Scence[randi() % Gun_Scence.size()].instantiate()
 	gun.position = pos
 	gun.freeze = false
 	gun.sleeping = false
@@ -84,7 +85,7 @@ func spawn_bullet(data) -> Node:
 	var final_angle=base_angel+spread_rad
 	var dir = Vector2.RIGHT.rotated(final_angle)
 
-	b.setup(dir,data["bullet_speed"],data["bullet_lifetime"],  data["shooter_id"])
+	b.setup(dir, data["bullet_speed"], data["bullet_lifetime"], data["shooter_id"], data.get("damage", 10))
 	return b
 
 func spawn_router(data) -> Node:
@@ -142,3 +143,17 @@ func destroy_all():
 	players.clear()
 	cams.clear()
 	guns.clear()
+
+
+## A player left: drop their gun where they stood and remove their nodes.
+## Freeing on the server despawns them on every client.
+func _on_peer_disconnected(id: int) -> void:
+	for p in players.duplicate():
+		if is_instance_valid(p) and p.controller_peer_id == id:
+			p.gun_controller.drop_gun()
+			players.erase(p)
+			p.queue_free()
+	for c in cams.duplicate():
+		if is_instance_valid(c) and c.name == "%d_c" % id:
+			cams.erase(c)
+			c.queue_free()
