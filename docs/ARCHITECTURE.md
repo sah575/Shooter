@@ -140,7 +140,21 @@ Böylece Player, Enemy, Barrel, Turret, Glass aynı yoldan hasar alır.
 | Hareket | sadece server | client kendi oyuncusunu **predict** eder, server düzeltmesi gelince reconcile |
 | Kamera | server'dan senkron | tamamen **lokal**, sadece kendi oyuncusunu takip eder |
 | Mermi | her mermi ağ nesnesi | server `shot(weapon_id, origin, angle, seed)` olayı yollar; client'lar aynı seed ile görsel mermileri üretir, hasar sadece server'da |
-| Lobi | sabit IP | IP girişi + port; sonra Steam lobi (GodotSteam) opsiyonu |
+| Sunucu | oyunu açan oyuncu host | ✅ **VDS'te sürekli açık, ekransız Godot sunucusu**; sunucu oyuncu değildir |
+| Lobi | sabit IP | ✅ **Oda kodu** (max 4 kişi, sadece arkadaşlar); yabancılarla eşleşme ve Steam lobi gelecekte |
+
+### Dedicated sunucu (VDS) — ✅ karar, ayrıntılar 💡 öneri
+```
+Oyuncular ──ENet/UDP──▶ VDS: particle-up-server (systemd, headless Godot, tek süreç)
+                              ├── RoomManager: kod → Room
+                              │     └── Room (max 4): kendi SubViewport/World2D'si + MatchManager
+                              └── odalar birbirinden izole (ayrı fizik dünyası)
+```
+- Aynı Godot projesi `--headless` + `dedicated_server` export özelliğiyle Linux'a export edilir; render ve ses kodu sunucuda çalışmaz.
+- Kodda `multiplayer.is_server()` artık "oyuncu da olan host" anlamına gelmez: sunucunun peer 1'i oyuncu değildir. Spawner, lobi ve `GameManager` peer 1'i oyuncu listesine eklememeli.
+- Odalar: v1'de **tek süreçte birden çok oda**; her odanın oyuncuları yalnız kendi odasının RPC/senkron verisini alır (`MultiplayerSynchronizer.public_visibility=false` + `set_visibility_for`). Basitlik için ilk sürümde **tek oda** ile başlanıp sonra çoğaltılabilir.
+- VDS'te hop-server (443/tcp) ve coturn (3478, 49160–49200/udp) çalışıyor; oyun sunucusu bunlara dokunmadan **ayrı bir UDP portu** kullanır (öneri: 24600/udp). UFW kuralı, systemd servisi ve kurulum **kullanıcı onayıyla** yapılır.
+- Dağıtım: CI'da Linux sunucu build'i → `deploy/` script'i ile VDS'e kurulum (P2P projesindeki `install.sh` deseni).
 
 ### Oyun modları
 ```gdscript
