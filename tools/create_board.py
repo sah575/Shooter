@@ -99,7 +99,9 @@ def main():
             args += ["--label", l]
         url = gh(*args).strip()
         gh("project", "item-add", num, "--owner", a.owner, "--url", url)
-        print("created", title)
+        if i["done"]:
+            gh("issue", "close", url, "--reason", "completed", "--comment", f"Tamamlandı: {i['body']}")
+        print("created", title, "(done)" if i["done"] else "")
 
     print(f"Board: https://github.com/users/{a.owner}/projects/{num}")
 
