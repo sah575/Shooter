@@ -4,6 +4,7 @@ class_name Player
 signal player_shooted
 signal player_throwed
 signal player_throwed_bomb
+signal player_reloaded
 signal player_got_shot
 @warning_ignore("unused_signal")
 signal player_died
@@ -52,8 +53,8 @@ const PLAYER_DEFAULT = preload("res://shapes/player/player_default.tres")
 
 var local_inp
 
-var health = 10
-var max_health := 10
+var max_health := 100
+var health := max_health
 
 var holder: Player
 
@@ -109,7 +110,8 @@ func _physics_process(_delta: float) -> void:
 			"interact": Input.is_action_just_pressed("interact"),
 			"shoot": Input.is_action_just_pressed("shoot"),
 			"throw": Input.is_action_just_pressed("throw"),
-			"throw_bomb":Input.is_action_just_pressed("throw_bomb")
+			"throw_bomb": Input.is_action_just_pressed("throw_bomb"),
+			"reload": Input.is_action_just_pressed("reload"),
 		}
 		apply_local_input(inp)
 		rpc_id(1,"recv_input", inp)
@@ -154,6 +156,9 @@ func apply_server_input(imp):
 		
 	if imp["throw_bomb"]:
 		player_throwed_bomb.emit()
+
+	if imp.get("reload", false):
+		player_reloaded.emit()
 	
 	if imp["interact"]:
 		pass
@@ -169,9 +174,8 @@ func apply_server_input(imp):
 
 func get_damage(damage: int):
 	if !multiplayer.is_server():return
+	if is_dead: return
 	rpc("net_set_health", max(0, health - damage))
-	if health <= 0:
-		player_died.emit()
 
 @rpc("authority", "call_local", "reliable")
 func net_set_health(h: int):

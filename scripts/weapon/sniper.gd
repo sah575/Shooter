@@ -42,7 +42,7 @@ func _shoot_once() -> void:
 	if hit:
 		var collider = hit["collider"]
 		if collider is Player:
-			(collider as Player).get_damage(10)
+			(collider as Player).get_damage(bullet_damage)
 		if collider is Covered:
 			(collider as Covered).apply_bullet_impact(dir, hit_impulse)
 		if collider is Turret:

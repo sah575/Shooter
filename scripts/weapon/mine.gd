@@ -4,8 +4,7 @@ extends Node2D
 
 @export var horizontal_knockback: float = 320.0
 @export var vertical_knockback: float = -360.0
-@export var kill_instantly: bool = true
-@export var damage: int = 10
+@export var damage: int = 60
 @export var debug_mine: bool = false
 
 const MINE_SFX_PATH := "res://sounds/mine_exp.mp3"
@@ -27,7 +26,7 @@ func _on_area_body_entered(body: Node) -> void:
 	if body is Player:
 		_triggered = true
 		_apply_knockback(body as Player)
-		body.get_damage(10)
+		body.get_damage(damage)
 		rpc("explode")
 
 func _apply_knockback(player: Player) -> void:
@@ -38,12 +37,6 @@ func _apply_knockback(player: Player) -> void:
 		approach_sign = (-1.0 if player.facing_right else 1.0)
 	var impulse := Vector2(horizontal_knockback * approach_sign, vertical_knockback)
 	player.velocity += impulse
-
-func _apply_damage(player: Player) -> void:
-	if kill_instantly:
-		player.health = 0
-	else:
-		player.health = max(0, player.health - damage)
 
 @rpc("authority", "reliable", "call_local")
 func explode() -> void:

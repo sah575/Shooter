@@ -59,10 +59,6 @@ func _process(delta: float) -> void:
 		if _reload_left <=0:
 			_finish_reload()
 		return
-	
-	if Input.is_action_just_pressed("reload"):
-		_try_start_reload()
-		return
 		
 	
 func try_fire() ->void:
@@ -82,6 +78,10 @@ func try_fire() ->void:
 		if ammo > 0:
 			_try_start_reload()
 
+
+func try_reload() -> void:
+	if !multiplayer.is_server(): return
+	_try_start_reload()
 
 func _try_start_reload() -> void:
 	if _reloading:
@@ -146,6 +146,7 @@ func _shoot_once() -> void:
 				"range" = deg_to_rad(_rng.randf_range(-spread_max_deg,spread_max_deg)),
 				"bullet_speed" = bullet_speed, 
 				"bullet_lifetime" = bullet_lifetime,
+				"damage" = bullet_damage,
 				"shooter_id" = gun_controller.player.controller_peer_id
 			}
 			spawn_manager.spawn(data)
@@ -158,6 +159,7 @@ func _shoot_once() -> void:
 				"range" = deg_to_rad(_rng.randf_range(-spread_max_deg,spread_max_deg)),
 				"bullet_speed" = bullet_speed, 
 				"bullet_lifetime" = bullet_lifetime,
+				"damage" = bullet_damage,
 				"shooter_id" = 0
 			}
 			spawn_manager.spawn(data)

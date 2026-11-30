@@ -25,7 +25,7 @@ func start_client():
 	if multiplayer.multiplayer_peer:
 		multiplayer.multiplayer_peer = null
 	peer = ENetMultiplayerPeer.new()
-	var err = peer.create_client("localhost", PORT) 
+	var err = peer.create_client(IP_ADDRESS, PORT) 
 	if err != OK:
 		return
 	multiplayer.multiplayer_peer = peer

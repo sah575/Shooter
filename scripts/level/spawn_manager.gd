@@ -66,7 +66,7 @@ func spawn_cam(id: int) -> PlayerCam:
 	return cam
 
 func spawn_gun(pos: Vector2) -> PickableGun:
-	var gun : PickableGun = Gun_Scence[randi()%4].instantiate()
+	var gun : PickableGun = Gun_Scence[randi() % Gun_Scence.size()].instantiate()
 	gun.position = pos
 	gun.freeze = false
 	gun.sleeping = false
@@ -84,7 +84,7 @@ func spawn_bullet(data) -> Node:
 	var final_angle=base_angel+spread_rad
 	var dir = Vector2.RIGHT.rotated(final_angle)
 
-	b.setup(dir,data["bullet_speed"],data["bullet_lifetime"],  data["shooter_id"])
+	b.setup(dir, data["bullet_speed"], data["bullet_lifetime"], data["shooter_id"], data.get("damage", 10))
 	return b
 
 func spawn_router(data) -> Node:

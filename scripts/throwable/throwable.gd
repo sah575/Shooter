@@ -7,6 +7,7 @@ var held_by: int = -1
 @export var knockback_horizontal: float = 220.0
 @export var knockback_vertical: float = -260.0
 @export var explosion_push_impulse: float = 180.0
+@export var damage: int = 70
 @onready var explosion_area: Area2D = $ExplosionArea
 var explosion_sfx_stream = preload("res://sounds/bomb_explotion.mp3")
 
@@ -91,7 +92,7 @@ func _do_explosion_damage() -> void:
 		if b is Player:
 			# Apply lighter knockback than mine, plus damage
 			_apply_knockback(b as Player)
-			b.get_damage(20) # Player reduces 1 per call; apply 20 times
+			b.get_damage(damage)
 			
 		elif b is Covered:
 			# Push covered outward and apply damage (covered applies damage itself)

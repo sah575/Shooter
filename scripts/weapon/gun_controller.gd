@@ -42,6 +42,7 @@ func _ready() -> void:
 	player.player_throwed.connect(throw)
 	if player.has_signal("player_throwed_bomb"):
 		player.player_throwed_bomb.connect(throw_bomb)
+	player.player_reloaded.connect(reload)
 	
 	player.player_died.connect(hide_weapon)
 	player.player_died.connect(drop_gun)
@@ -142,6 +143,12 @@ func throw_bomb():
 		thrown.show()
 		thrown.apply_impulse(throw_impulse)
 		thrown.apply_torque_impulse(300)
+
+func reload():
+	if !multiplayer.is_server(): return
+	if !current_weapon: return
+	if hiding_weapon: return
+	current_weapon.try_reload()
 
 func shoot():
 	if !current_weapon: return
