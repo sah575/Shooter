@@ -48,7 +48,12 @@ jobs:
           V="${GODOT_VERSION}-${GODOT_RELEASE}"
           curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${V}/Godot_v${V}_linux.x86_64.zip"
           unzip -q godot.zip && mv "Godot_v${V}_linux.x86_64" godot && chmod +x godot && rm godot.zip
-      - name: Import project & fail on script errors
+      # A fresh checkout has no .godot/ cache: the first run imports assets and can
+      # log "Cannot open file" for resources needed before import (e.g. the project
+      # font). Import once, then check a clean second run.
+      - name: Import assets (first run)
+        run: ~/godot/godot --headless --editor --quit > first_import.log 2>&1 || true
+      - name: Fail on script/resource errors (second run)
         run: |
           ~/godot/godot --headless --editor --quit 2>&1 | tee import.log
           if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Cannot open file" import.log; then
