@@ -12,7 +12,7 @@
 
 [sub_resource type="LabelSettings" id="LabelSettings_hkjp8"]
 font = ExtResource("2_hkjp8")
-font_size = 48
+font_size = 16
 
 [sub_resource type="LabelSettings" id="LabelSettings_dxqqv"]
 font = ExtResource("2_hkjp8")
@@ -23,115 +23,108 @@ script = ExtResource("1_panel")
 [node name="ReloadBar" type="TextureProgressBar" parent="."]
 visible = false
 z_index = 1
-offset_left = 1763.0
-offset_top = 22.0
-offset_right = 1859.0
-offset_bottom = 118.0
 value = 100.0
 fill_mode = 3
 texture_progress = ExtResource("7_1uxl0")
+offset_left = 289.0
+offset_top = 4.0
+offset_right = 305.0
+offset_bottom = 20.0
 
 [node name="WeaponPanel" type="Control" parent="."]
 layout_mode = 3
 anchors_preset = 0
-offset_left = 1214.0
-offset_top = 22.0
-offset_right = 1864.0
-offset_bottom = 158.0
+offset_left = 258.0
+offset_top = 4.0
+offset_right = 304.0
+offset_bottom = 40.0
 
 [node name="MagLabel" type="Label" parent="WeaponPanel"]
 visible = false
 layout_mode = 0
-offset_left = 559.0
-offset_top = -8.0
-offset_right = 590.0
-offset_bottom = 40.0
-scale = Vector2(1.54359, 1.84064)
 text = "1"
 label_settings = SubResource("LabelSettings_hkjp8")
-horizontal_alignment = 1
 vertical_alignment = 1
+offset_left = 0.0
+offset_right = 46.0
+offset_top = -3.0
+offset_bottom = 13.0
+horizontal_alignment = 2
 
 [node name="AmmoLabel" type="Label" parent="WeaponPanel"]
 visible = false
 layout_mode = 0
-offset_left = 600.0
-offset_top = 55.0
-offset_right = 625.0
-offset_bottom = 82.0
-scale = Vector2(1.54359, 1.84064)
 text = "0"
 label_settings = SubResource("LabelSettings_dxqqv")
-horizontal_alignment = 1
 vertical_alignment = 1
+offset_left = 0.0
+offset_right = 46.0
+offset_top = 9.0
+offset_bottom = 25.0
+horizontal_alignment = 2
 
 [node name="GunUi" type="Control" parent="WeaponPanel"]
 anchors_preset = 0
-offset_top = 9.0
-offset_right = 40.0
-offset_bottom = 49.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 46.0
+offset_bottom = 36.0
 
 [node name="autogun" type="TextureRect" parent="WeaponPanel/GunUi"]
 visible = false
 layout_mode = 0
-offset_left = 552.0
-offset_top = 87.0
-offset_right = 640.0
-offset_bottom = 123.0
 texture = ExtResource("3_dxqqv")
-expand_mode = 3
-stretch_mode = 4
+offset_left = 32.0
+offset_top = 27.0
+offset_right = 46.0
+offset_bottom = 34.0
 
 [node name="pistol" type="TextureRect" parent="WeaponPanel/GunUi"]
 visible = false
 layout_mode = 0
-offset_left = 566.0
-offset_top = 87.0
-offset_right = 654.0
-offset_bottom = 123.0
 texture = ExtResource("4_rjqk3")
-expand_mode = 3
-stretch_mode = 4
+offset_left = 40.0
+offset_top = 27.0
+offset_right = 46.0
+offset_bottom = 32.0
 
 [node name="shotgun" type="TextureRect" parent="WeaponPanel/GunUi"]
 visible = false
 layout_mode = 0
-offset_left = 543.0
-offset_top = 87.0
-offset_right = 643.8
-offset_bottom = 123.0
 texture = ExtResource("5_scy51")
-expand_mode = 3
-stretch_mode = 4
+offset_left = 32.0
+offset_top = 27.0
+offset_right = 46.0
+offset_bottom = 32.0
 
 [node name="sniper" type="TextureRect" parent="WeaponPanel/GunUi"]
 visible = false
 layout_mode = 0
-offset_left = 539.0
-offset_top = 87.0
-offset_right = 639.8
-offset_bottom = 123.0
 texture = ExtResource("6_crs6c")
-expand_mode = 3
-stretch_mode = 4
+offset_left = 32.0
+offset_top = 27.0
+offset_right = 46.0
+offset_bottom = 32.0
 
 [node name="healthbar" type="TextureProgressBar" parent="."]
-offset_left = 1871.0
-offset_top = 17.0
-offset_right = 1907.0
-offset_bottom = 153.0
 value = 100.0
 fill_mode = 3
 texture_progress = ExtResource("7_scy51")
+offset_left = 307.0
+offset_top = 4.0
+offset_right = 316.0
+offset_bottom = 38.0
 
 [node name="damagebar" type="TextureProgressBar" parent="healthbar"]
 z_index = -1
 layout_mode = 0
-offset_right = 36.0
-offset_bottom = 136.0
 value = 100.0
 fill_mode = 3
 texture_progress = ExtResource("8_crs6c")
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 9.0
+offset_bottom = 34.0
 
 [node name="Timer" type="Timer" parent="healthbar"]
 wait_time = 0.4
