@@ -1,4 +1,7 @@
 # PARTICLE UP — Mini GDD
+
+> 📚 Dokümanlar: [Mimari](docs/ARCHITECTURE.md) · [Oyun Tasarımı](docs/GAME_DESIGN.md) · [Art Bible](docs/ART_BIBLE.md) · [Roadmap](docs/ROADMAP.md)
+
 ---
 
 ## Temel Konsept
