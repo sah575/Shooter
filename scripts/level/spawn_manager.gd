@@ -24,6 +24,7 @@ func _ready() -> void:
 	spawn_function = Callable(self, "spawn_router")
 	if !multiplayer.is_server(): return
 	match_manager = get_parent()
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	match_manager.round_begin.connect(spawn_all)
 	for i in player_spawn_poses.get_children():
 		spawn_poses.push_back(i.global_position)
@@ -142,3 +143,17 @@ func destroy_all():
 	players.clear()
 	cams.clear()
 	guns.clear()
+
+
+## A player left: drop their gun where they stood and remove their nodes.
+## Freeing on the server despawns them on every client.
+func _on_peer_disconnected(id: int) -> void:
+	for p in players.duplicate():
+		if is_instance_valid(p) and p.controller_peer_id == id:
+			p.gun_controller.drop_gun()
+			players.erase(p)
+			p.queue_free()
+	for c in cams.duplicate():
+		if is_instance_valid(c) and c.name == "%d_c" % id:
+			cams.erase(c)
+			c.queue_free()

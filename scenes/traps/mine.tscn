@@ -13,6 +13,8 @@ script = ExtResource("1_eb2js")
 texture = ExtResource("1_mvb3e")
 
 [node name="Area2D" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
 shape = SubResource("RectangleShape2D_eb2js")

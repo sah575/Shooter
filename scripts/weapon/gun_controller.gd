@@ -59,61 +59,34 @@ func _ready() -> void:
 	player.player_slide_ended.connect(gun_to_stand_pos)
 
 func throw():
-	if !multiplayer.is_server():return
-	if !current_weapon: return
-	if !current_pickable: return
+	if !multiplayer.is_server(): return
 	if hiding_weapon: return
-	current_pickable.isPickable = false
-	current_pickable.pickable_timer = 1
-	current_pickable.ammo = current_weapon.ammo
-	current_pickable.mag = current_weapon.mag
-	clear_weapon()
-	var drop_pos = global_position 
-	PhysicsServer2D.body_set_state(current_pickable.get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM, Transform2D.IDENTITY.translated(drop_pos))
-	if player.mouse_vec.x > 0:
-		current_pickable.apply_torque_impulse(300)
-		current_pickable.sprite_2d.flip_h = false
-	else:
-		current_pickable.apply_torque_impulse(-300)
-		current_pickable.sprite_2d.flip_h = true
-		
-	current_pickable.apply_impulse(player.mouse_vec * 300)
-	current_pickable.gravity_scale = 0.3
-	await get_tree().create_timer(0.05).timeout
-	current_pickable.rpc("dropped")
-	current_pickable.picked = false
-	current_pickable = null
-	
-	rpc("net_gun_drop")
+	_release_gun(player.mouse_vec * 300, 300.0)
 
 
 func drop_gun():
-	if !multiplayer.is_server():return
-	if !current_weapon: return
-	if !current_pickable: return
-	
-	current_pickable.isPickable = false
-	current_pickable.pickable_timer = 1
-	current_pickable.ammo = current_weapon.ammo
-	current_pickable.mag = current_weapon.mag
-	clear_weapon()
-	var drop_pos = global_position 
-	PhysicsServer2D.body_set_state(current_pickable.get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM, Transform2D.IDENTITY.translated(drop_pos))
-	if player.mouse_vec.x > 0:
-		current_pickable.apply_torque_impulse(100)
-		current_pickable.sprite_2d.flip_h = false
-	else:
-		current_pickable.apply_torque_impulse(-100)
-		current_pickable.sprite_2d.flip_h = true
-	current_pickable.apply_impulse(Vector2.UP * 100)
-	current_pickable.gravity_scale = 0.3
-	await get_tree().create_timer(0.05).timeout
-	
-	current_pickable.rpc("dropped")
-	current_pickable.picked = false
-	
+	if !multiplayer.is_server(): return
+	_release_gun(Vector2.UP * 100, 100.0)
+
+
+## Puts the held gun back into the world at the hand, flying with `impulse`.
+func _release_gun(impulse: Vector2, torque: float) -> void:
+	if !current_weapon or !current_pickable: return
+	var gun := current_pickable
 	current_pickable = null
-	
+	gun.isPickable = false
+	gun.pickable_timer = 1
+	gun.ammo = current_weapon.ammo
+	gun.mag = current_weapon.mag
+	clear_weapon()
+	gun.rpc("release")
+	PhysicsServer2D.body_set_state(gun.get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM, Transform2D.IDENTITY.translated(global_position))
+	var right := player.mouse_vec.x > 0
+	gun.sprite_2d.flip_h = !right
+	gun.apply_torque_impulse(torque if right else -torque)
+	gun.apply_impulse(impulse)
+	gun.gravity_scale = 0.3
+	gun.show_after(0.05)
 	rpc("net_gun_drop")
 
 @rpc("authority", "call_local", "reliable")
@@ -161,8 +134,10 @@ func _process(_delta: float) -> void:
 	if !multiplayer.is_server(): return
 	if current_pickable: return
 	if current_weapon: return
-	if overlapping_guns.size() <= 0: return
-	var g : PickableGun = overlapping_guns[0]
+	overlapping_guns = overlapping_guns.filter(func(o): return is_instance_valid(o) and !o.picked)
+	var ready_guns := overlapping_guns.filter(func(o): return o.isPickable)
+	if ready_guns.is_empty(): return
+	var g : PickableGun = ready_guns[0]
 	current_pickable = g
 	current_pickable.picked = true
 	current_pickable.rpc("taken")
@@ -179,7 +154,7 @@ func _process(_delta: float) -> void:
 func _on_area_2d_body_entered(body: Node) -> void:
 	if !multiplayer.is_server(): return
 	if body is PickableGun :
-		if !body.isPickable || body.picked: return
+		if body.picked or body in overlapping_guns: return
 		overlapping_guns.append(body)
 	
 	if body is Throwable :
