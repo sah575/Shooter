@@ -4,7 +4,7 @@ Format: `- [ ] [ID] Başlık | label1,label2 | açıklama`
 `tools/create_board.py` bu dosyayı okuyup GitHub issue + Project board üretir. Milestone = `##` başlığı.
 
 ## M0 - Altyapi ve Pixel-Perfect
-- [ ] [M0-01] Godot sürümünü sabitle ve README'ye yaz | infra | Proje 4.4 ile açılmış; ekip ve CI aynı sürümü kullanmalı (.godot-version dosyası).
+- [ ] [M0-01] Godot sürümünü sabitle ve README'ye yaz | infra | Proje 4.4'ten 4.7.2'ye yükseltiliyor; ekip ve CI aynı sürümü kullanmalı.
 - [ ] [M0-02] Pixel-perfect proje ayarları | art,infra | 320x180 viewport, stretch=viewport, scale=integer, snap_2d_transforms/vertices, renderer=Compatibility. Bkz. docs/ART_BIBLE.md.
 - [ ] [M0-03] Kamerayı lokal yap ve piksele yuvarla | bug,net | player_cam server'dan senkronlanıyor; sadece lokal oyuncuyu takip etsin, zoom=1, pozisyon round().
 - [ ] [M0-04] CI: gdformat + gdlint + headless import | infra,ci | .github/workflows/ci.yml; ilk etapta uyarı, sonra zorunlu.
