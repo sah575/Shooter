@@ -26,6 +26,9 @@
 | K9 | Genel | Bağlantı kopması ele alınmıyor. Sunucu düşünce client sadece `print` yapıyor (`network_handler.gd:14`). Oyundan çıkan oyuncunun düğümü kalıyor. | Çıkan oyuncu haritada donuk kalır. Onu atılmayla tutan oyuncu varsa `player_onhold.gd:29` serbest bırakılmış nesneye erişip **hata verir**. |
 | K10 | `GameManager`, `level.gd` | Maç sonu, tur sonu, yeniden başlatma, lobiye dönüş yok. `game_started` ve `players_ready` hiç sıfırlanmıyor. Tur "Tab" tuşuyla elle başlıyor. | Bir maçtan sonra ikinci maç düzgün başlamaz. |
 
+**PR #130'da düzeltilenler:** K1–K9. K10 tasarım konuşmasına bağlı.
+- PR #130 testleri sırasında **yeni bir hata** bulundu ve düzeltildi: input'ta buton yerine metin gelirse karşılaştırma sunucuda hata veriyordu.
+
 **PR #72'de düzeltilenler:** IP ile bağlanma, reload'un host klavyesinden okunması, silah hasarlarının işlememesi, çift ölüm sinyali.
 **PR #73'te düzeltilen:** Kamera gecikmesi ve titremesi.
 
@@ -82,6 +85,11 @@ Sahne yapısı değişince sessizce kırılırlar. Çözüm: bağımlılıkları
 - Birçok değişkenin tipi yok (`var player_count = 1`, `var local_inp`, `func spawn_router(data)`).
 - Türkçe/İngilizce karışık isimler: `varil`, `sabit_varil`, `healt`, `Scence`, `picakable`, `turrent`, `explotion`, `throwed`.
 - `gdlint` 218 bulgu veriyor; çoğu biçim (boşluk, satır uzunluğu).
+
+### Kopya oyuncu sahneleri
+- `player.tscn`, `player_b.tscn`, `player_g.tscn` ve `player_r.tscn` neredeyse aynı. Seviye `player_b`'yi kullanıyor.
+- Bir düzeltme dördüne ayrı ayrı yapılmak zorunda; K5'te öyle oldu.
+- Tek sahne olmalı, renk/SpriteFrames oyuncuya göre verilmeli (Art Bible'daki palette-swap ile).
 
 ### Kullanılmayan ya da ölü dosyalar
 - `scripts/weapon/weapon.gd`, `melee_weapon.gd`: boş.
