@@ -449,7 +449,6 @@ Bullet_Scence = ExtResource("6_avt22")
 Shell_Scence = ExtResource("7_7sijx")
 
 [node name="MapCam" type="Camera2D" parent="."]
-zoom = Vector2(4, 4)
 
 [node name="player_spawn_poses" type="Node2D" parent="."]
 
@@ -553,10 +552,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -621.0
-offset_top = -367.0
-offset_right = 621.0
-offset_bottom = 367.0
+offset_left = -120.0
+offset_top = -70.0
+offset_right = 120.0
+offset_bottom = 70.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -567,10 +566,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -497.0
-offset_top = -296.0
-offset_right = 497.0
-offset_bottom = 296.0
+offset_left = -104.0
+offset_top = -56.0
+offset_right = 104.0
+offset_bottom = 56.0
 grow_horizontal = 2
 grow_vertical = 2
 
