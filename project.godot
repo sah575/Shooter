@@ -22,16 +22,8 @@ Enums="*res://scripts/global/enums.gd"
 
 [display]
 
-window/size/viewport_width=320
-window/size/viewport_height=180
-window/size/window_width_override=1280
-window/size/window_height_override=720
-window/stretch/mode="viewport"
-window/stretch/scale_mode="integer"
-
-[gui]
-
-theme/custom_font="res://assets/fonts/BoldPixels.otf"
+window/size/viewport_width=1920
+window/size/viewport_height=1080
 
 [input]
 
@@ -99,5 +91,3 @@ throw_bomb={
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0
-2d/snap/snap_2d_transforms_to_pixel=true
-2d/snap/snap_2d_vertices_to_pixel=true

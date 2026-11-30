@@ -18,17 +18,13 @@ script = ExtResource("1_xmw3y")
 
 [node name="Panel" type="Panel" parent="."]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 8.0
-offset_right = 200.0
-offset_bottom = 140.0
+offset_right = 395.0
+offset_bottom = 266.0
 
 [node name="RichTextLabel" type="RichTextLabel" parent="Panel"]
 layout_mode = 0
-offset_left = 4.0
-offset_top = 4.0
-offset_right = 188.0
-offset_bottom = 128.0
+offset_right = 395.0
+offset_bottom = 271.0
 text = "players:"
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
@@ -37,10 +33,10 @@ replication_config = SubResource("SceneReplicationConfig_xmw3y")
 
 [node name="Button" type="Button" parent="."]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 146.0
-offset_right = 80.0
-offset_bottom = 170.0
+offset_left = -1.0
+offset_top = 265.0
+offset_right = 133.0
+offset_bottom = 315.0
 toggle_mode = true
 text = "Ready"
 

@@ -1,45 +1,26 @@
 extends Camera2D
 class_name PlayerCam
 
-## Each peer moves its own camera locally (no network sync), following only the
-## player it controls. The smoothed position is kept as a float and the camera is
-## placed on whole pixels so the 320x180 world never lands between pixels.
+@onready var player: Player 
 
-@export var follow_speed: float = 10.0
-## The camera stops following the player downward past this y (falling off the map).
-@export var max_follow_y: float = 100.0
+var follow_speed: float = 10.0
+func _process(_delta: float) -> void:
+	var id = name.substr(0, name.length() - 2)
+	player = get_node("..").get_node(id)
+	if player:
+		if player.controller_peer_id == multiplayer.get_unique_id():
+			make_current()
 
-var player: Player
-var _pos: Vector2
-var _active := false
-
-
-func _ready() -> void:
-	_find_player()
-
-
-func _find_player() -> void:
-	var id := name.trim_suffix("_c")
-	player = get_parent().get_node_or_null(id) as Player
-	if player == null:
+func _physics_process(delta: float) -> void:
+	if !multiplayer.is_server():return
+	if player == null: return
+	
+	var target_x = player.global_position.x
+	var new_x = lerp(global_position.x, target_x, follow_speed * delta)
+	global_position.x = new_x
+	
+	var target_y = player.global_position.y
+	if target_y > 100:
 		return
-	_pos = player.global_position
-	_pos.y = minf(_pos.y, max_follow_y)
-	global_position = _pos.round()
-	_active = player.controller_peer_id == multiplayer.get_unique_id()
-	if _active:
-		make_current()
-
-
-func _process(delta: float) -> void:
-	if player == null or !is_instance_valid(player):
-		_find_player()
-		return
-	if !_active:
-		return
-	var target := player.global_position
-	var t := clampf(follow_speed * delta, 0.0, 1.0)
-	_pos.x = lerpf(_pos.x, target.x, t)
-	if target.y <= max_follow_y:
-		_pos.y = lerpf(_pos.y, target.y, t)
-	global_position = _pos.round()
+	var new_y = lerp(global_position.y, target_y, follow_speed * delta)
+	global_position.y = new_y

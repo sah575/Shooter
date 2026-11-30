@@ -32,6 +32,6 @@ script = SubResource("GDScript_4gi0v")
 
 [node name="RichTextLabel" type="RichTextLabel" parent="."]
 layout_mode = 0
-offset_right = 320.0
-offset_bottom = 180.0
+offset_right = 1045.0
+offset_bottom = 606.0
 text = "LOADING"

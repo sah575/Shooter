@@ -14,10 +14,10 @@ script = ExtResource("1_l6cm7")
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.35
-anchor_top = 0.33
-anchor_right = 0.65
-anchor_bottom = 0.72
+anchor_left = 0.452
+anchor_top = 0.421
+anchor_right = 0.548
+anchor_bottom = 0.579
 offset_left = 0.159973
 offset_top = 0.319977
 offset_right = -0.160034
@@ -28,17 +28,17 @@ pivot_offset = Vector2(92, 85)
 
 [node name="HostButton" type="Button" parent="VBoxContainer"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 33
 text = "Host Game"
 
 [node name="JoinButton" type="Button" parent="VBoxContainer"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 33
 text = "Join Game"
 
 [node name="ExitButton" type="Button" parent="VBoxContainer"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 33
 text = "Exit"
 
 [node name="gray_out_bg" type="ColorRect" parent="."]
@@ -54,9 +54,9 @@ color = Color(0.155429, 0.0951193, 0.264709, 0.403922)
 [node name="TextEdit" type="TextEdit" parent="gray_out_bg"]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.25
-anchor_top = 0.26
-anchor_right = 0.75
+anchor_left = 0.344
+anchor_top = 0.274
+anchor_right = 0.657
 anchor_bottom = 0.38
 offset_left = 0.519958
 offset_top = 0.0799866
@@ -69,10 +69,10 @@ caret_blink = true
 [node name="ConnectButton" type="Button" parent="gray_out_bg"]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.4
-anchor_top = 0.42
-anchor_right = 0.6
-anchor_bottom = 0.54
+anchor_left = 0.45
+anchor_top = 0.391
+anchor_right = 0.555
+anchor_bottom = 0.433
 offset_left = -6.10352e-05
 offset_top = -0.280029
 offset_right = 0.400024
