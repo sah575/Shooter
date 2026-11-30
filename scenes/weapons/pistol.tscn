@@ -21,6 +21,7 @@ properties/3/replication_mode = 2
 
 [node name="pistol" type="Node2D"]
 script = ExtResource("1_amjob")
+bullet_damage = 25
 ammo = 49
 recoil_angle = 20
 gun_type = 1

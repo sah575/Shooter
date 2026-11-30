@@ -3,8 +3,6 @@ extends Control
 @onready var rich_text_label: RichTextLabel = $Panel/RichTextLabel
 var ready_peer_id: Dictionary[int, bool] = {}
 
-const LEVEL_1: String = "res://scenes/level1.tscn"
-
 func _ready() -> void:
 	
 	if !multiplayer.is_server(): return

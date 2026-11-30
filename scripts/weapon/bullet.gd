@@ -9,8 +9,10 @@ var direction: Vector2 = Vector2.RIGHT
 var _prev: Vector2
 var shooter: Player
 var shooter_id : int
+var damage: int = 10
 
-func setup(dir: Vector2, spd: float, life: float, s_id: int) -> void:
+func setup(dir: Vector2, spd: float, life: float, s_id: int, dmg: int) -> void:
+	damage = dmg
 	direction = dir.normalized()
 	speed = spd
 	lifetime = life
@@ -50,7 +52,7 @@ func _physics_process(delta: float) -> void:
 		if multiplayer.is_server():
 			var collider = hit["collider"]
 			if collider is Player:
-				collider.get_damage(1)
+				collider.get_damage(damage)
 			if collider is Covered:
 				collider.apply_bullet_impact(direction, hit_impulse)
 			if collider is Turret:

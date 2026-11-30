@@ -77,7 +77,7 @@ func hide_all_gun_ui():
 		i.visible = false
 	
 func update_health_ui():
-	healthbar.value = player.health * 10
+	healthbar.value = player.health * 100.0 / player.max_health
 	health_timer.start()
 	
 func _on_timer_timeout() -> void:
