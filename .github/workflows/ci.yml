@@ -1,0 +1,102 @@
+name: CI / CD
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.4.1"
+  GODOT_RELEASE: "stable"
+
+jobs:
+  lint:
+    name: GDScript lint & format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "gdtoolkit==4.*"
+      # Mevcut kodda ~218 lint bulgusu var (M0-04). Temizlenene kadar uyarı olarak çalışır;
+      # temizlik bitince iki satırdaki continue-on-error kaldırılır ve lint zorunlu olur.
+      - name: gdformat --check
+        run: gdformat --check $(git ls-files '*.gd')
+        continue-on-error: true
+      - name: gdlint
+        run: gdlint $(git ls-files '*.gd')
+        continue-on-error: true
+
+  validate:
+    name: Headless import & script check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-${{ env.GODOT_RELEASE }}
+      - name: Download Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          V="${GODOT_VERSION}-${GODOT_RELEASE}"
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${V}/Godot_v${V}_linux.x86_64.zip"
+          unzip -q godot.zip && mv "Godot_v${V}_linux.x86_64" godot && chmod +x godot && rm godot.zip
+      - name: Import project & fail on script errors
+        run: |
+          ~/godot/godot --headless --editor --quit 2>&1 | tee import.log
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Cannot open file" import.log; then
+            echo "::error::Godot reported script/resource errors"; exit 1
+          fi
+      # gdUnit4 eklenince (M0-09) burada testler çalışır:
+      # - uses: MikeSchulze/gdUnit4-action@v1
+      #   with: { godot-version: "4.4.1", paths: "res://tests" }
+
+  export:
+    name: Export builds
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    needs: [validate]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require export presets
+        run: |
+          if [ ! -f export_presets.cfg ]; then
+            echo "::error::export_presets.cfg repoda yok (.gitignore'dan çıkarılmalı, bkz. M0-05)"; exit 1
+          fi
+      - name: Download Godot + export templates
+        run: |
+          V="${GODOT_VERSION}-${GODOT_RELEASE}"
+          mkdir -p ~/godot && cd ~/godot
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${V}/Godot_v${V}_linux.x86_64.zip"
+          unzip -q godot.zip && mv "Godot_v${V}_linux.x86_64" godot && chmod +x godot
+          curl -fsSL -o tpl.tpz "https://github.com/godotengine/godot/releases/download/${V}/Godot_v${V}_export_templates.tpz"
+          mkdir -p ~/.local/share/godot/export_templates
+          unzip -q tpl.tpz -d /tmp/tpl
+          mv /tmp/tpl/templates ~/.local/share/godot/export_templates/"${GODOT_VERSION}.${GODOT_RELEASE}"
+      - name: Export
+        run: |
+          mkdir -p build/windows build/linux
+          ~/godot/godot --headless --editor --quit || true
+          ~/godot/godot --headless --export-release "Windows Desktop" build/windows/ParticleUp.exe
+          ~/godot/godot --headless --export-release "Linux" build/linux/ParticleUp.x86_64
+          (cd build/windows && zip -qr ../ParticleUp-windows.zip .)
+          (cd build/linux && zip -qr ../ParticleUp-linux.zip .)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: builds
+          path: build/*.zip
+      - name: GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/*.zip
+          generate_release_notes: true
