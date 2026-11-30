@@ -30,9 +30,9 @@ func exit():
 	player.collision_shape_2d.shape = player.PLAYER_DEFAULT
 	
 	player.holdcollison.disabled = true
-	if holdedPlayer:
+	if is_instance_valid(holdedPlayer):
 		holdedPlayer.get_relased()
-		holdedPlayer = null
+	holdedPlayer = null
 
 func update(_delta: float):
 	diff_y = abs(player.global_position.y - start_y)
@@ -57,7 +57,7 @@ func physics_update(_delta: float):
 		_transitioned.emit(self, "onair")
 
 func _on_dive_hold_area_body_entered(body: Node2D) -> void:
-	if holdedPlayer: return
+	if is_instance_valid(holdedPlayer): return
 	if body == player or body is not Player: return
 	holdedPlayer = body
 	body.get_hold(player)

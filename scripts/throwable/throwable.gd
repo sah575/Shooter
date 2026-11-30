@@ -3,7 +3,6 @@ class_name  Throwable
 
 var is_usable: bool = true
 var held_by: int = -1
-@export var pickup_layer_bit: int = 1 # which collision layer marks this as pickable
 @export var knockback_horizontal: float = 220.0
 @export var knockback_vertical: float = -260.0
 @export var explosion_push_impulse: float = 180.0
@@ -62,8 +61,7 @@ func rpc_hide() -> void:
 
 @rpc("authority","reliable","call_local")
 func rpc_destroy() -> void:
-	_play_explosion_sfx()
-	_spawn_explosion_particles()
+	ExplosionFx.spawn(get_tree().current_scene, global_position, explosion_sfx_stream, 64, 0.6, 150.0, 300.0)
 	if multiplayer.is_server():
 		_do_explosion_damage()
 	queue_free()
@@ -75,9 +73,9 @@ func rpc_mark_used() -> void:
 	held_by = -1
 
 func set_pickup_enabled(enabled: bool) -> void:
-	# Disable the collision layer bit used by pickup detection
-	if pickup_layer_bit > 0:
-		set_collision_layer_value(pickup_layer_bit, enabled)
+	# Held or thrown bombs leave the pickup layer entirely, so nothing
+	# (bullets, players' pickup areas) can touch an invisible bomb.
+	collision_layer = Layers.PICKUP if enabled else 0
 
 @rpc("authority","reliable","call_local")
 func rpc_reserve_for(holder_id: int) -> void:
@@ -113,42 +111,3 @@ func _apply_knockback(player: Player) -> void:
 		approach_sign = (-1.0 if player.facing_right else 1.0)
 	var impulse := Vector2(knockback_horizontal * approach_sign, knockback_vertical)
 	player.velocity += impulse
-
-func _play_explosion_sfx() -> void:
-	if explosion_sfx_stream == null: return
-	var p := AudioStreamPlayer2D.new()
-	p.stream = explosion_sfx_stream
-	p.global_position = global_position
-	var root := get_tree().current_scene
-	if root:
-		root.add_child(p)
-		p.play()
-		if p.has_signal("finished"):
-			p.finished.connect(p.queue_free)
-
-func _spawn_explosion_particles() -> void:
-	var particles := GPUParticles2D.new()
-	particles.one_shot = true
-	particles.amount = 64
-	particles.lifetime = 0.6
-	particles.explosiveness = 1.0
-	particles.global_position = global_position
-	var mat := ParticleProcessMaterial.new()
-	mat.direction = Vector3(1, 0, 0)
-	mat.spread = 180.0
-	mat.initial_velocity_min = 150.0
-	mat.initial_velocity_max = 300.0
-	mat.damping_min = 50.0
-	mat.damping_max = 120.0
-	mat.gravity = Vector3(0, 800, 0)
-	particles.process_material = mat
-	var tex := preload("res://assets/guns/bullet.png")
-	if tex:
-		particles.texture = tex
-	var root := get_tree().current_scene
-	if root:
-		root.add_child(particles)
-		particles.emitting = true
-		await get_tree().create_timer(particles.lifetime + 0.3).timeout
-		if is_instance_valid(particles):
-			particles.queue_free()

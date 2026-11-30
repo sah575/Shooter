@@ -23,7 +23,7 @@ func physics_update(_delta: float):
 	var space := player.get_world_2d().direct_space_state
 	var params := PhysicsRayQueryParameters2D.create(player.global_position + Vector2(4, 0) , player.global_position + Vector2(-4, 0))
 	params.collide_with_bodies = true
-	params.collision_mask = 1 << 0 # Layer 1 (bit 0)
+	params.collision_mask = Layers.WORLD
 	params.collide_with_areas = false
 	params.exclude = [player]
 	params.hit_from_inside = true
